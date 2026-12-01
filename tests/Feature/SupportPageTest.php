@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\SupportDonation;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -9,6 +11,7 @@ use Tests\TestCase;
 
 class SupportPageTest extends TestCase
 {
+    use RefreshDatabase;
     public function test_support_page_renders_config_driven_sections(): void
     {
         config([
@@ -255,5 +258,162 @@ class SupportPageTest extends TestCase
             ->assertJsonPath('data.visible', false)
             ->assertJsonPath('data.goal', null)
             ->assertJsonCount(0, 'data.top_supporters');
+    }
+
+    public function test_stored_donations_persist_across_monthly_bagibagi_reset_and_aggregate_same_donor(): void
+    {
+        // Simulasikan 3 donasi dari bulan November 2026 yang sudah tersimpan di database
+        SupportDonation::create([
+            'goal_key' => 'event-top-patrol',
+            'period' => '2026-11',
+            'donor_key' => 'ucupmeletup',
+            'name' => 'ucupmeletup',
+            'amount' => 9500,
+            'source' => 'bagibagi',
+            'donated_at' => '2026-11-25 07:11:00',
+        ]);
+        SupportDonation::create([
+            'goal_key' => 'event-top-patrol',
+            'period' => '2026-11',
+            'donor_key' => 'ahmad suramat',
+            'name' => 'Ahmad Suramat',
+            'amount' => 5000,
+            'source' => 'bagibagi',
+            'donated_at' => '2026-11-25 11:09:00',
+        ]);
+        SupportDonation::create([
+            'goal_key' => 'event-top-patrol',
+            'period' => '2026-11',
+            'donor_key' => 'kiki turamat',
+            'name' => 'Kiki Turamat',
+            'amount' => 2000,
+            'source' => 'bagibagi',
+            'donated_at' => '2026-11-25 11:17:00',
+        ]);
+
+        // Masuk 1 Desember 2026: API BagiBagi reset dan mengembalikan data kosong []
+        $this->travelTo(now()->setDate(2026, 12, 1)->setTime(10, 0));
+
+        Http::fakeSequence()
+            ->push(['data' => [], 'success' => true, 'message' => 'Success'], 200)
+            ->push([
+                'data' => [
+                    ['userName' => 'ucupmeletup', 'amount' => 10000, 'isVerified' => false, 'isAnonymous' => false],
+                ],
+                'success' => true,
+                'message' => 'Success',
+            ], 200);
+
+        config([
+            'support.bagibagi.stream_key' => 'monthly_persist_key',
+            'support.bagibagi.cache_ttl' => 0,
+            'support.goals' => [
+                ['key' => 'event-top-patrol', 'title' => 'Event Top 3', 'target' => 100000, 'collected' => 0, 'status' => 'active'],
+            ],
+            'support.supporters' => [],
+        ]);
+
+        // 1. Meski BagiBagi mengembalikan [], 3 donasi November tetap tampil (total 16.500)
+        $this->get('/dukung')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('leaderboardSynced', true)
+            ->where('goals.0.collected', 16500)
+            ->where('goals.0.percent', 16)
+            ->has('supporters', 3)
+            ->where('supporters.0.name', 'ucupmeletup')
+            ->where('supporters.0.amount', 9500)
+            ->where('supporters.1.name', 'Ahmad Suramat')
+            ->where('supporters.2.name', 'Kiki Turamat'));
+
+        // 2. Saat ucupmeletup donasi lagi 10.000 di bulan Desember, totalnya digabung jadi 19.500 (total event 26.500)
+        $this->get('/dukung')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('goals.0.collected', 26500)
+            ->has('supporters', 3)
+            ->where('supporters.0.name', 'ucupmeletup')
+            ->where('supporters.0.amount', 19500));
+    }
+
+    public function test_support_reset_event_command_archives_donations_and_prevents_same_month_reimport(): void
+    {
+        $this->travelTo(now()->setDate(2026, 12, 15)->setTime(12, 0));
+
+        Http::fakeSequence()
+            ->push([
+                'data' => [
+                    ['userName' => 'SultanEvent', 'amount' => 100000, 'isVerified' => true, 'isAnonymous' => false],
+                ],
+                'success' => true,
+                'message' => 'Success',
+            ], 200)
+            // Setelah event direset di bulan sama, BagiBagi masih mengembalikan 100.000 yang lama
+            ->push([
+                'data' => [
+                    ['userName' => 'SultanEvent', 'amount' => 100000, 'isVerified' => true, 'isAnonymous' => false],
+                ],
+                'success' => true,
+                'message' => 'Success',
+            ], 200)
+            // Lalu SultanEvent berdonasi tambahan 25.000 (total bulanan BagiBagi jadi 125.000)
+            ->push([
+                'data' => [
+                    ['userName' => 'SultanEvent', 'amount' => 125000, 'isVerified' => true, 'isAnonymous' => false],
+                ],
+                'success' => true,
+                'message' => 'Success',
+            ], 200);
+
+        config([
+            'support.bagibagi.stream_key' => 'reset_event_key',
+            'support.bagibagi.cache_ttl' => 0,
+            'support.goals' => [
+                ['key' => 'event-top-patrol', 'title' => 'Event Top 3', 'target' => 100000, 'collected' => 0, 'status' => 'active'],
+            ],
+            'support.supporters' => [],
+        ]);
+
+        // Event #1 terisi penuh Rp 100.000
+        $this->get('/dukung')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('goals.0.collected', 100000)
+            ->where('goals.0.percent', 100));
+
+        // Reset event setelah selesai
+        $this->artisan('support:reset-event')->assertSuccessful();
+
+        // Sync ulang di bulan sama: 100.000 lama tidak boleh masuk lagi (event #2 mulai dari 0)
+        $this->get('/dukung')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('goals.0.collected', 0)
+            ->has('supporters', 0));
+
+        // Donasi baru 25.000 di bulan sama -> hanya selisih 25.000 yang masuk ke event #2
+        $this->get('/dukung')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('goals.0.collected', 25000)
+            ->has('supporters', 1)
+            ->where('supporters.0.name', 'SultanEvent')
+            ->where('supporters.0.amount', 25000));
+    }
+
+    public function test_november_seeder_and_add_donation_command_populate_database(): void
+    {
+        config([
+            'support.bagibagi.stream_key' => null,
+            'support.goals' => [
+                ['key' => 'event-top-patrol', 'title' => 'Event Top 3', 'target' => 100000, 'collected' => 0, 'status' => 'active'],
+            ],
+            'support.supporters' => [],
+        ]);
+
+        $this->seed(\Database\Seeders\November2026DonationsSeeder::class);
+        $this->artisan('support:add-donation', [
+            'name' => 'DonaturTambahan',
+            'amount' => 13500,
+            '--period' => '2026-12',
+            '--date' => '2026-12-01 10:00:00',
+        ])->assertSuccessful();
+
+        $this->get('/dukung')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('goals.0.collected', 30000)
+            ->where('goals.0.percent', 30)
+            ->has('supporters', 4)
+            ->where('supporters.0.name', 'DonaturTambahan')
+            ->where('supporters.1.name', 'ucupmeletup'));
     }
 }

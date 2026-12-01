@@ -1075,7 +1075,8 @@ class PoliceCommandController extends Controller
     private function buildSupportData(\App\Services\BagibagiLeaderboardService $bagibagi): array
     {
         $support = config('support');
-        $leaderboard = $bagibagi->getLeaderboard();
+        $activeGoalKey = $bagibagi->resolveActiveGoalKey();
+        $leaderboard = $bagibagi->getLeaderboard($activeGoalKey);
 
         $appliedAutoCollect = false;
         $goals = collect($support['goals'] ?? [])->map(function ($g) use ($leaderboard, &$appliedAutoCollect) {
