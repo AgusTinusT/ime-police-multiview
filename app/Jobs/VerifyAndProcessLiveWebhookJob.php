@@ -106,5 +106,10 @@ class VerifyAndProcessLiveWebhookJob implements ShouldQueue
         $youtubeStartedAt = $telemetry['started_at'] ?? ($details['started_at'] ?? null);
 
         $trigger->triggerIfNotNotified($officer, $activeStream, $detectionSource, $youtubeStartedAt);
+
+        $now = now();
+        if (! $officer->last_duty_at || $officer->last_duty_at->diffInMinutes($now) > 15) {
+            $officer->update(['last_duty_at' => $now]);
+        }
     }
 }

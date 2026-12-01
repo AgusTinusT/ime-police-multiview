@@ -32,7 +32,6 @@ class OfficerResetMonthlyCommand extends Command
         Officer::query()->update([
             'previous_monthly_duty_minutes' => DB::raw('monthly_duty_minutes'),
             'monthly_duty_minutes' => 0,
-            'last_duty_at' => null,
         ]);
 
         $monthName = strtoupper(now()->locale('id')->translatedFormat('F Y'));

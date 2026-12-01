@@ -181,5 +181,108 @@ class HiatusStatusTest extends TestCase
 
         $this->assertTrue($officer->is_hiatus);
     }
+
+    /**
+     * 7. Reset bulanan (officer:reset-monthly) tidak boleh menghapus last_duty_at
+     * sehingga officer lama yang baru live (mis. 11 jam lalu) tidak tiba-tiba dianggap hiatus.
+     */
+    public function test_monthly_reset_preserves_last_duty_at_and_does_not_mark_recent_officer_as_hiatus(): void
+    {
+        $lastDuty = now()->subHours(11);
+
+        $recentOfficer = Officer::create([
+            'officer_name' => 'Ofc. Ucup Meletup',
+            'streamer_name' => 'Ucup Meletup',
+            'handle' => '@ucupmeletup',
+            'channel_id' => 'UC_UCUP_MELETUP',
+            'department' => 'LSPD',
+            'rank' => 'Senior Officer',
+            'callsign' => '72312',
+            'is_active' => true,
+            'monthly_duty_minutes' => 420,
+            'last_duty_at' => $lastDuty,
+            'created_at' => now()->subDays(60),
+        ]);
+
+        $inactiveOfficer = Officer::create([
+            'officer_name' => 'Ofc. Long Inactive',
+            'streamer_name' => 'Long Inactive',
+            'handle' => '@longinactive',
+            'channel_id' => 'UC_LONG_INACTIVE',
+            'department' => 'BCSO',
+            'rank' => 'Deputy',
+            'callsign' => '72399',
+            'is_active' => true,
+            'monthly_duty_minutes' => 0,
+            'last_duty_at' => now()->subDays(20),
+            'created_at' => now()->subDays(60),
+        ]);
+
+        $this->artisan('officer:reset-monthly')->assertSuccessful();
+
+        $recentOfficer->refresh();
+        $inactiveOfficer->refresh();
+
+        $this->assertEquals(0, $recentOfficer->monthly_duty_minutes);
+        $this->assertEquals(420, $recentOfficer->previous_monthly_duty_minutes);
+        $this->assertNotNull($recentOfficer->last_duty_at);
+        $this->assertEquals($lastDuty->timestamp, $recentOfficer->last_duty_at->timestamp);
+        $this->assertFalse($recentOfficer->is_hiatus);
+
+        $this->assertTrue($inactiveOfficer->is_hiatus);
+    }
+
+    /**
+     * 8. Officer yang terdeteksi live lewat WebSub webhook juga memperbarui last_duty_at,
+     * sehingga tidak dianggap hiatus begitu stream berakhir.
+     */
+    public function test_websub_webhook_updates_last_duty_at_and_clears_hiatus(): void
+    {
+        $officer = Officer::create([
+            'officer_name' => 'Ofc. WebSub Patrol',
+            'streamer_name' => 'WebSub Patrol',
+            'handle' => '@websubpatrol',
+            'channel_id' => 'UC1234567890123456789012',
+            'department' => 'LSPD',
+            'rank' => 'Officer',
+            'callsign' => '72355',
+            'is_active' => true,
+            'last_duty_at' => now()->subDays(20),
+        ]);
+
+        $this->assertTrue($officer->is_hiatus);
+
+        $scraper = \Mockery::mock(\App\Services\YouTubeScraperService::class);
+        $scraper->shouldReceive('getBatchStreamsTelemetry')
+            ->with(['WebSubLive1'])
+            ->andReturn([
+                'WebSubLive1' => [
+                    'video_id' => 'WebSubLive1',
+                    'status' => 'LIVE',
+                    'viewers_count' => 42,
+                    'title' => 'Patroli LSPD #imepolice',
+                    'started_at' => now()->subMinute()->utc()->toIso8601String(),
+                ],
+            ]);
+        $scraper->shouldReceive('scrapeVideoDetails')
+            ->with('WebSubLive1')
+            ->andReturn([
+                'title' => 'Patroli LSPD #imepolice',
+                'description' => 'Live patroli #imepolice',
+                'started_at' => now()->subMinute()->utc()->toIso8601String(),
+            ]);
+        $scraper->shouldReceive('isPolicePatrolStream')->andReturn(true);
+
+        (new \App\Jobs\VerifyAndProcessLiveWebhookJob($officer->id, 'WebSubLive1', 'Patroli LSPD #imepolice'))
+            ->handle($scraper, app(\App\Services\LiveNotificationTriggerService::class));
+
+        // Simulasikan stream sudah selesai (ENDED)
+        ActiveStream::where('officer_id', $officer->id)->update(['status' => 'ENDED']);
+
+        $officer->refresh();
+        $this->assertNotNull($officer->last_duty_at);
+        $this->assertTrue($officer->last_duty_at->isToday());
+        $this->assertFalse($officer->is_hiatus);
+    }
 }
 

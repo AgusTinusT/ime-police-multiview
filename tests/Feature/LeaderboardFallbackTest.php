@@ -66,10 +66,11 @@ class LeaderboardFallbackTest extends TestCase
         // 2. Run the monthly reset console command
         $this->artisan('officer:reset-monthly')->assertSuccessful();
 
-        // 3. Verify officer duty minutes were archived and current minutes zeroed
+        // 3. Verify officer duty minutes were archived and current minutes zeroed,
+        // while last_duty_at is preserved so hiatus status remains accurate across month resets.
         $officer->refresh();
         $this->assertEquals(0, $officer->monthly_duty_minutes);
-        $this->assertNull($officer->last_duty_at);
+        $this->assertNotNull($officer->last_duty_at);
         $this->assertEquals(300, $officer->previous_monthly_duty_minutes);
 
         // 4. Verify leaderboard falls back to previous month using previous_monthly_duty_minutes
