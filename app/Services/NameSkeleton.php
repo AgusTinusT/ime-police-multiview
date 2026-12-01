@@ -104,7 +104,7 @@ class NameSkeleton
 
         // 1. Check against reserved keywords (token-based to avoid false positives like Saprudin, Badminton Lover)
         $reserved = config('biolinks.reserved_keywords', [
-            'admin', 'sasp', 'lspd', 'bcso', 'sapr', 'command', 'moderator', 'official', 'dispatch',
+            'admin', 'sasp', 'lspd', 'lssd', 'bcso', 'sapr', 'command', 'moderator', 'official', 'dispatch',
             'trooper', 'sheriff', 'captain', 'lieutenant', 'sergeant',
         ]);
 

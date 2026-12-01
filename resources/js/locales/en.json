@@ -11,7 +11,7 @@
   "dashboard": {
     "title": "IME RP — SASP Police Duty | Live Officer Bodycam & Discovery Hub",
     "active_officers": "On-Duty Officers: {count} Units",
-    "hero_description": "Tactical monitoring hub & live streaming officer bodycams in the field. Monitor live YouTube broadcasts from LSPD, BCSO, SASP, and SAPR officers simultaneously in interactive multiview mode.",
+    "hero_description": "Tactical monitoring hub & live streaming officer bodycams in the field. Monitor live YouTube broadcasts from LSPD, LSSD, SASP, and SAPR officers simultaneously in interactive multiview mode.",
     "btn_open_multi_bodycam": "Open Multi-Bodycam",
     "btn_explore_feeds": "Explore Bodycam Feeds",
     "grid_monitor": "SAN ANDREAS GRID MONITOR",
@@ -125,7 +125,7 @@
   },
   "directory": {
     "title": "SAN ANDREAS OFFICER DIRECTORY",
-    "subtitle": "Official roster of all registered LSPD, BCSO, SASP, and SAPR law enforcement personnel in the IME Roleplay community.",
+    "subtitle": "Official roster of all registered LSPD, LSSD, SASP, and SAPR law enforcement personnel in the IME Roleplay community.",
     "search_placeholder": "Search officer name, callsign, or badge...",
     "filter_all": "All Units",
     "filter_live": "10-8 Live Only",

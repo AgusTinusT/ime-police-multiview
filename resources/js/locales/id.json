@@ -11,7 +11,7 @@
   "dashboard": {
     "title": "IME RP — SASP Police Duty | Live Officer Bodycam & Discovery Hub",
     "active_officers": "Perwira Siaga: {count} Unit",
-    "hero_description": "Pusat pemantauan taktis & live streaming bodycam perwira di lapangan. Pantau seluruh tayangan YouTube live stream petugas LSPD, BCSO, SASP, dan SAPR secara bersamaan dalam mode multiview interaktif.",
+    "hero_description": "Pusat pemantauan taktis & live streaming bodycam perwira di lapangan. Pantau seluruh tayangan YouTube live stream petugas LSPD, LSSD, SASP, dan SAPR secara bersamaan dalam mode multiview interaktif.",
     "btn_open_multi_bodycam": "Buka Multi-Bodycam",
     "btn_explore_feeds": "Jelajahi Feed Bodycam",
     "grid_monitor": "SAN ANDREAS GRID MONITOR",
@@ -92,7 +92,7 @@
   },
   "directory": {
     "title": "DIREKTORI PERWIRA SAN ANDREAS",
-    "subtitle": "Katalog resmi seluruh personil penegak hukum LSPD, BCSO, SASP, dan SAPR terdaftar di komunitas IME Roleplay.",
+    "subtitle": "Katalog resmi seluruh personil penegak hukum LSPD, LSSD, SASP, dan SAPR terdaftar di komunitas IME Roleplay.",
     "search_placeholder": "Cari nama perwira, callsign, atau badge...",
     "filter_all": "Semua Unit",
     "filter_live": "10-8 Live Only",

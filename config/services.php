@@ -46,6 +46,7 @@ return [
         'live_ping_role_id' => env('DISCORD_LIVE_PING_ROLE_ID'),
         'dept_role_ids' => [
             'LSPD' => env('DISCORD_ROLE_LSPD'),
+            'LSSD' => env('DISCORD_ROLE_LSSD', env('DISCORD_ROLE_BCSO')),
             'BCSO' => env('DISCORD_ROLE_BCSO'),
             'SASP' => env('DISCORD_ROLE_SASP'),
             'SAPR' => env('DISCORD_ROLE_SAPR'),

@@ -134,7 +134,6 @@ const getStreamYoutubeUrl = (stream) => {
                             v-if="totalLiveViewers > 0"
                             class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-live/10 text-live border border-live/25 font-mono text-xs font-semibold"
                         >
-                            <span class="size-1.5 rounded-full bg-live motion-safe:animate-ping" />
                             <span>{{ Number(totalLiveViewers).toLocaleString() }} Watching</span>
                         </div>
 

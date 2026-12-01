@@ -163,7 +163,7 @@ const colorTokens = [
     { name: "--info", bg: "bg-info", text: "text-info-foreground", role: "Informasi" },
     { name: "--live", bg: "bg-live", text: "text-live-foreground", role: "Indikator siaran LIVE" },
     { name: "--dept-lspd", bg: "bg-dept-lspd", text: "text-primary-foreground", role: "Identitas LSPD" },
-    { name: "--dept-bcso", bg: "bg-dept-bcso", text: "text-primary-foreground", role: "Identitas BCSO" },
+    { name: "--dept-bcso", bg: "bg-dept-bcso", text: "text-primary-foreground", role: "Identitas LSSD" },
     { name: "--dept-sasp", bg: "bg-dept-sasp", text: "text-primary-foreground", role: "Identitas SASP" },
     { name: "--dept-sapr", bg: "bg-dept-sapr", text: "text-primary-foreground", role: "Identitas SAPR" },
     { name: "--hud-line", bg: "bg-hud", text: "text-foreground", role: "Garis aksen taktis" },
@@ -220,7 +220,7 @@ const progressVal = ref(68);
 const sampleOfficers = [
     { callsign: "101", name: "Capt. Vance", dept: "SASP", status: "LIVE", viewers: 1420 },
     { callsign: "204", name: "Sgt. Miller", dept: "LSPD", status: "LIVE", viewers: 890 },
-    { callsign: "312", name: "Dep. Reyes", dept: "BCSO", status: "OFFLINE", viewers: 0 },
+    { callsign: "312", name: "Dep. Reyes", dept: "LSSD", status: "OFFLINE", viewers: 0 },
 ];
 
 const frameVariants = ["panel", "hero", "tag"];
@@ -392,7 +392,7 @@ const frameAccents = ["primary", "info", "live"];
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="LSPD">LSPD</SelectItem>
-                                        <SelectItem value="BCSO">BCSO</SelectItem>
+                                        <SelectItem value="LSSD">LSSD</SelectItem>
                                         <SelectItem value="SASP">SASP</SelectItem>
                                         <SelectItem value="SAPR">SAPR</SelectItem>
                                     </SelectContent>
@@ -728,7 +728,7 @@ const frameAccents = ["primary", "info", "live"];
                                 <LiveBadge />
                                 <LiveBadge :viewers="1240" />
                                 <DeptBadge dept="LSPD" />
-                                <DeptBadge dept="BCSO" />
+                                <DeptBadge dept="LSSD" />
                                 <DeptBadge dept="SASP" />
                                 <DeptBadge dept="SAPR" />
                             </div>

@@ -311,7 +311,7 @@ const activeCount = computed(
                                     v-for="dept in [
                                         'ALL',
                                         'LSPD',
-                                        'BCSO',
+                                        'LSSD',
                                         'SASP',
                                         'SAPR',
                                     ]"

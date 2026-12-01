@@ -15,6 +15,7 @@ class DiscordNotificationService
 
     private const DEPT_COLORS = [
         'LSPD' => 0x2563EB,
+        'LSSD' => 0xD97706,
         'BCSO' => 0xD97706,
         'SASP' => 0x38BDF8,
         'SAPR' => 0x16A34A,

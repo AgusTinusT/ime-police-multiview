@@ -1151,7 +1151,7 @@ const deptCounts = computed(() => {
     return {
         ALL: list.length,
         LSPD: list.filter((o) => o.department === "LSPD").length,
-        BCSO: list.filter((o) => o.department === "BCSO").length,
+        LSSD: list.filter((o) => o.department === "LSSD" || o.department === "BCSO").length,
         SASP: list.filter((o) => o.department === "SASP").length,
         SAPR: list.filter(
             (o) => o.department === "SAPR" || o.department === "PARK RANGER",
@@ -1166,6 +1166,7 @@ const getDeptBadgeClass = (dept) => {
     switch (dept) {
         case "LSPD":
             return "bg-dept-lspd/15 text-dept-lspd border-dept-lspd/40";
+        case "LSSD":
         case "BCSO":
             return "bg-dept-bcso/15 text-dept-bcso border-dept-bcso/40";
         case "SASP":
@@ -1691,7 +1692,7 @@ onUnmounted(() => {
                         delta-type="up"
                     />
                     <StatTile label="LSPD" :value="deptCounts.LSPD" />
-                    <StatTile label="BCSO" :value="deptCounts.BCSO" />
+                    <StatTile label="LSSD" :value="deptCounts.LSSD" />
                     <StatTile label="SASP" :value="deptCounts.SASP" />
                     <StatTile label="SAPR" :value="deptCounts.SAPR" />
                     <StatTile
@@ -1735,7 +1736,7 @@ onUnmounted(() => {
                             <!-- Department Tabs Filter -->
                             <div class="flex items-center gap-1 bg-muted/50 p-1 rounded-md border border-border shrink-0 overflow-x-auto">
                                 <Button
-                                    v-for="dept in ['ALL', 'LSPD', 'BCSO', 'SASP', 'SAPR']"
+                                    v-for="dept in ['ALL', 'LSPD', 'LSSD', 'SASP', 'SAPR']"
                                     :key="dept"
                                     size="sm"
                                     :variant="selectedDept === dept ? 'default' : 'ghost'"
@@ -1993,7 +1994,7 @@ onUnmounted(() => {
             <div v-if="activeTab === 'agencies'" class="space-y-6 font-mono text-xs">
                 <SectionHeader
                     title="Instansi & pangkat"
-                    description="Kelola instansi (SASP, LSPD, BCSO, SAPR), tingkatan pangkat, dan sub-divisi."
+                    description="Kelola instansi (SASP, LSPD, LSSD, SAPR), tingkatan pangkat, dan sub-divisi."
                 >
                     <template #actions>
                         <Button size="sm" @click="openAddAgencyModal" class="gap-1.5">

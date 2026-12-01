@@ -94,7 +94,7 @@ const toggleDockSearch = () => {
 const getDeptIcon = (dept) => {
     const d = (dept || "").toUpperCase();
     if (d.includes("LSPD")) return iconLspd;
-    if (d.includes("BCSO") || d.includes("LSCSD")) return iconBcso;
+    if (d.includes("LSSD") || d.includes("BCSO") || d.includes("LSCSD")) return iconBcso;
     if (d.includes("SASP")) return iconSasp;
     if (d.includes("SAPR") || d.includes("RANGER")) return iconSapr;
     return iconAllUnits;
@@ -147,8 +147,8 @@ const getDeptIcon = (dept) => {
                                 icon: iconLspd,
                             },
                             {
-                                id: 'BCSO',
-                                label: 'BCSO Sheriff',
+                                id: 'LSSD',
+                                label: 'LSSD Sheriff',
                                 icon: iconBcso,
                             },
                             {

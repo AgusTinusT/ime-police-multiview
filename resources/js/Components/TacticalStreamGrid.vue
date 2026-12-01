@@ -80,7 +80,7 @@ const selectedDeptLabel = computed(() => {
     const d = props.selectedDepartment;
     if (d === "ALL") return "All units";
     if (d === "LSPD") return "LSPD Metro";
-    if (d === "BCSO") return "BCSO Sheriff";
+    if (d === "LSSD" || d === "BCSO") return "LSSD Sheriff";
     if (d === "SASP") return "SASP State";
     if (d === "SAPR") return "SAPR Ranger";
     return d || "All units";
@@ -241,7 +241,7 @@ const layoutGridClass = computed(() => {
 const getDeptIcon = (dept) => {
     const d = (dept || "").toUpperCase();
     if (d.includes("LSPD")) return iconLspd;
-    if (d.includes("BCSO") || d.includes("LSCSD")) return iconBcso;
+    if (d.includes("LSSD") || d.includes("BCSO") || d.includes("LSCSD")) return iconBcso;
     if (d.includes("SASP")) return iconSasp;
     if (d.includes("SAPR") || d.includes("RANGER")) return iconSapr;
     return iconAllUnits;

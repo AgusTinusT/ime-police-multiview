@@ -125,7 +125,7 @@ class BioProfileService
         return match ($dept) {
             'SASP' => 'sasp_trooper',
             'LSPD' => 'lspd_metro',
-            'BCSO' => 'bcso_sheriff',
+            'LSSD', 'BCSO' => 'bcso_sheriff',
             'SAPR' => 'sapr_ranger',
             default => 'default_glass',
         };
@@ -140,7 +140,7 @@ class BioProfileService
         return match ($dept) {
             'SASP' => '#f59e0b',
             'LSPD' => '#3b82f6',
-            'BCSO' => '#84cc16',
+            'LSSD', 'BCSO' => '#84cc16',
             'SAPR' => '#10b981',
             default => '#06b6d4',
         };

@@ -110,7 +110,8 @@ class PoliceCommandController extends Controller
             'total_live' => $activeStreams->count(),
             'total_offline' => $offlineOfficers->count(),
             'lspd_live' => $activeStreams->where('officer.department', 'LSPD')->count(),
-            'bcso_live' => $activeStreams->where('officer.department', 'BCSO')->count(),
+            'bcso_live' => $activeStreams->filter(fn($s) => in_array($s['officer']['department'] ?? '', ['LSSD', 'BCSO']))->count(),
+            'lssd_live' => $activeStreams->filter(fn($s) => in_array($s['officer']['department'] ?? '', ['LSSD', 'BCSO']))->count(),
             'sasp_live' => $activeStreams->where('officer.department', 'SASP')->count(),
             'sapr_live' => $activeStreams->filter(fn($s) => in_array($s['officer']['department'] ?? '', ['SAPR', 'PARK RANGER']))->count(),
         ];
@@ -131,7 +132,7 @@ class PoliceCommandController extends Controller
             'lastSyncedAt' => now()->toIso8601String(),
             'meta' => [
                 'title' => 'Pusat Komando Multiview & Bodycam Perwira Polisi — IME Roleplay',
-                'description' => 'Pantau live stream bodycam perwira kepolisian IME Roleplay (LSPD, BCSO, SASP, SAPR) secara serentak dalam mode multiview interaktif.',
+                'description' => 'Pantau live stream bodycam perwira kepolisian IME Roleplay (LSPD, LSSD, SASP, SAPR) secara serentak dalam mode multiview interaktif.',
                 'image' => asset('images/cars-police-twopov.jpg'),
                 'url' => url('/'),
                 'canonical' => url('/'),
@@ -243,7 +244,8 @@ class PoliceCommandController extends Controller
             'total_live' => $activeStreams->count(),
             'total_offline' => $offlineOfficers->count(),
             'lspd_live' => $activeStreams->where('officer.department', 'LSPD')->count(),
-            'bcso_live' => $activeStreams->where('officer.department', 'BCSO')->count(),
+            'bcso_live' => $activeStreams->filter(fn($s) => in_array($s['officer']['department'] ?? '', ['LSSD', 'BCSO']))->count(),
+            'lssd_live' => $activeStreams->filter(fn($s) => in_array($s['officer']['department'] ?? '', ['LSSD', 'BCSO']))->count(),
             'sasp_live' => $activeStreams->where('officer.department', 'SASP')->count(),
             'sapr_live' => $activeStreams->filter(fn($s) => in_array($s['officer']['department'] ?? '', ['SAPR', 'PARK RANGER']))->count(),
         ];
@@ -498,7 +500,8 @@ class PoliceCommandController extends Controller
             'total_live' => $activeStreams->count(),
             'total_offline' => $offlineOfficers->count(),
             'lspd_live' => $activeStreams->where('officer.department', 'LSPD')->count(),
-            'bcso_live' => $activeStreams->where('officer.department', 'BCSO')->count(),
+            'bcso_live' => $activeStreams->filter(fn($s) => in_array($s['officer']['department'] ?? '', ['LSSD', 'BCSO']))->count(),
+            'lssd_live' => $activeStreams->filter(fn($s) => in_array($s['officer']['department'] ?? '', ['LSSD', 'BCSO']))->count(),
             'sasp_live' => $activeStreams->where('officer.department', 'SASP')->count(),
             'sapr_live' => $activeStreams->filter(fn($s) => in_array($s['officer']['department'] ?? '', ['SAPR', 'PARK RANGER']))->count(),
         ];
@@ -695,7 +698,8 @@ class PoliceCommandController extends Controller
             'total_live' => $allOfficers->where('is_online', true)->count(),
             'total_offline' => $allOfficers->where('is_online', false)->count(),
             'lspd_total' => $allOfficers->where('department', 'LSPD')->count(),
-            'bcso_total' => $allOfficers->where('department', 'BCSO')->count(),
+            'bcso_total' => $allOfficers->filter(fn($o) => in_array($o['department'], ['LSSD', 'BCSO']))->count(),
+            'lssd_total' => $allOfficers->filter(fn($o) => in_array($o['department'], ['LSSD', 'BCSO']))->count(),
             'sasp_total' => $allOfficers->where('department', 'SASP')->count(),
             'sapr_total' => $allOfficers->filter(fn($o) => in_array($o['department'], ['SAPR', 'PARK RANGER']))->count(),
         ];
@@ -705,7 +709,7 @@ class PoliceCommandController extends Controller
             'deptStats' => $deptStats,
             'lastSyncedAt' => now()->toIso8601String(),
             'meta' => [
-                'title' => 'Direktori Perwira Kepolisian — Roster LSPD, BCSO, SASP & SAPR',
+                'title' => 'Direktori Perwira Kepolisian — Roster LSPD, LSSD, SASP & SAPR',
                 'description' => 'Daftar lengkap perwira kepolisian aktif IME Roleplay. Cari perwira berdasarkan nama, badge, callsign, dan instansi kedinasan.',
                 'image' => asset('images/car-police-officer.jpg'),
                 'url' => url('/officers'),
@@ -967,7 +971,8 @@ class PoliceCommandController extends Controller
             'total_officers' => Officer::roster()->count(),
             'total_live' => ActiveStream::where('status', 'LIVE')->count(),
             'lspd_count' => Officer::where('department', 'LSPD')->roster()->count(),
-            'bcso_count' => Officer::where('department', 'BCSO')->roster()->count(),
+            'bcso_count' => Officer::whereIn('department', ['LSSD', 'BCSO'])->roster()->count(),
+            'lssd_count' => Officer::whereIn('department', ['LSSD', 'BCSO'])->roster()->count(),
             'sasp_count' => Officer::where('department', 'SASP')->roster()->count(),
         ];
 

@@ -37,7 +37,7 @@ export const faqsId = [
         category: "OFFICERS",
         categoryLabel: "Streamer & Pendaftaran",
         question: "Bagaimana cara mendaftarkan channel siaran perwira baru?",
-        answer: 'Anda dapat mengajukan pendaftaran channel siaran langsung melalui menu <a href="/feedback" class="text-blue-400 font-mono underline font-semibold hover:text-blue-300 transition">Feedback & Reports</a>. Cantumkan Nama Perwira, Callsign, Kesatuan (LSPD/BCSO/SASP/SAPR), dan Link Channel YouTube Anda. Pastikan judul streaming menyertakan hashtag <code class="bg-slate-950 px-1.5 py-0.5 rounded text-blue-400 border border-blue-800/60 font-mono font-semibold">#imepolice</code>.',
+        answer: 'Anda dapat mengajukan pendaftaran channel siaran langsung melalui menu <a href="/feedback" class="text-blue-400 font-mono underline font-semibold hover:text-blue-300 transition">Feedback & Reports</a>. Cantumkan Nama Perwira, Callsign, Kesatuan (LSPD/LSSD/SASP/SAPR), dan Link Channel YouTube Anda. Pastikan judul streaming menyertakan hashtag <code class="bg-slate-950 px-1.5 py-0.5 rounded text-blue-400 border border-blue-800/60 font-mono font-semibold">#imepolice</code>.',
     },
     {
         id: 8,

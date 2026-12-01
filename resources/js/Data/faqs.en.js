@@ -37,7 +37,7 @@ export const faqsEn = [
         category: "OFFICERS",
         categoryLabel: "Streamers & Registration",
         question: "How can a new officer register their YouTube channel?",
-        answer: 'You can submit a channel registration request via the <a href="/feedback" class="text-blue-400 font-mono underline font-semibold hover:text-blue-300 transition">Feedback & Reports</a> menu. Provide Officer Name, Callsign, Department (LSPD/BCSO/SASP/SAPR), and YouTube Channel URL. Ensure your stream titles include <code class="bg-slate-950 px-1.5 py-0.5 rounded text-blue-400 border border-blue-800/60 font-mono font-semibold">#imepolice</code>.',
+        answer: 'You can submit a channel registration request via the <a href="/feedback" class="text-blue-400 font-mono underline font-semibold hover:text-blue-300 transition">Feedback & Reports</a> menu. Provide Officer Name, Callsign, Department (LSPD/LSSD/SASP/SAPR), and YouTube Channel URL. Ensure your stream titles include <code class="bg-slate-950 px-1.5 py-0.5 rounded text-blue-400 border border-blue-800/60 font-mono font-semibold">#imepolice</code>.',
     },
     {
         id: 8,

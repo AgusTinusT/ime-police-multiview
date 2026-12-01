@@ -90,7 +90,7 @@ const searchQuery = ref("");
 // The directory is read one department at a time, like a chain of command.
 const DEPARTMENTS = [
     { code: "LSPD", name: "Los Santos Police Department", logo: logoLspd },
-    { code: "BCSO", name: "Blaine County Sheriff's Office", logo: logoBcso },
+    { code: "LSSD", name: "Los Santos Sheriff Department", logo: logoBcso },
     { code: "SASP", name: "San Andreas State Police", logo: logoSasp },
     { code: "SAPR", name: "San Andreas Park Rangers", logo: logoSapr },
 ];
@@ -392,6 +392,7 @@ const leaderIds = computed(() => new Set(leaders.value.map((o) => o.id)));
 
 const deptTint = {
     LSPD: "from-dept-lspd/25",
+    LSSD: "from-dept-bcso/25",
     BCSO: "from-dept-bcso/25",
     SASP: "from-dept-sasp/25",
     SAPR: "from-dept-sapr/25",
@@ -1193,7 +1194,7 @@ const liveInDept = computed(() =>
                                 class="w-full h-9 px-3 rounded-md bg-background border border-input text-foreground text-xs font-mono focus:outline-hidden focus:border-ring cursor-pointer"
                             >
                                 <option value="LSPD">LSPD (Police)</option>
-                                <option value="BCSO">BCSO (Sheriff)</option>
+                                <option value="LSSD">LSSD (Sheriff)</option>
                                 <option value="SASP">
                                     SASP (State Police)
                                 </option>

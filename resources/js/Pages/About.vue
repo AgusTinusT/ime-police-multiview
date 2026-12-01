@@ -57,8 +57,8 @@ const departments = [
     },
     {
         num: "02. DEPT",
-        code: "BCSO",
-        title: "BLAINE COUNTY SHERIFF",
+        code: "LSSD",
+        title: "LOS SANTOS SHERIFF DEPARTMENT",
         desc: "Markas Paleto Bay & Sandy Shores, menjaga wilayah pedesaan & gurun.",
         role: "County Patrol",
         logo: iconBcsoColor,

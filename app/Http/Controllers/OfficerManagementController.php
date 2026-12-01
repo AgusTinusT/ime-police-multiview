@@ -433,7 +433,7 @@ class OfficerManagementController extends Controller
         $officersCount = Officer::count();
         $activeOfficersCount = Officer::where('is_active', true)->count();
         $lspdCount = Officer::where('is_active', true)->where('department', 'LSPD')->count();
-        $bcsoCount = Officer::where('is_active', true)->where('department', 'BCSO')->count();
+        $lssdCount = Officer::where('is_active', true)->whereIn('department', ['LSSD', 'BCSO'])->count();
         $saspCount = Officer::where('is_active', true)->where('department', 'SASP')->count();
         $saprCount = Officer::where('is_active', true)->whereIn('department', ['SAPR', 'PARK RANGER'])->count();
         $liveCount = ActiveStream::where('status', 'LIVE')->count();
@@ -448,7 +448,8 @@ class OfficerManagementController extends Controller
                 'active_officers' => $activeOfficersCount,
                 'live_streams' => $liveCount,
                 'lspd' => $lspdCount,
-                'bcso' => $bcsoCount,
+                'lssd' => $lssdCount,
+                'bcso' => $lssdCount,
                 'sasp' => $saspCount,
                 'sapr' => $saprCount,
                 'pending_claims' => $pendingClaimsCount,

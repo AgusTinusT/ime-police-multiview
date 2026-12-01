@@ -16,7 +16,7 @@ const props = defineProps({
 
 const emit = defineEmits(["toggle"]);
 
-const DEPARTMENTS = ["ALL", "LSPD", "BCSO", "SASP", "SAPR"];
+const DEPARTMENTS = ["ALL", "LSPD", "LSSD", "SASP", "SAPR"];
 
 const tab = ref("live");
 const search = ref("");

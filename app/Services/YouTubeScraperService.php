@@ -48,9 +48,9 @@ class YouTubeScraperService
         $results = [];
         $unmatchedOfficers = collect();
 
-        // --- TIER 1: Fast Parallel Hashtag Live Scan (#imepolice, #lspd, #bcso, #sasp, #sapr, #polisiime, #imesheriff, #imeroleplay, #imerp, #ime) ---
+        // --- TIER 1: Fast Parallel Hashtag Live Scan (#imepolice, #lspd, #lssd, #bcso, #sasp, #sapr, #polisiime, #imesheriff, #imeroleplay, #imerp, #ime) ---
         $hashtagLiveStreams = [];
-        $tags = ['#imepolice', '#lspd', '#bcso', '#sasp', '#sapr', '#polisiime', '#imesheriff', '#imeroleplay', '#imerp', '#ime'];
+        $tags = ['#imepolice', '#lspd', '#lssd', '#bcso', '#sasp', '#sapr', '#polisiime', '#imesheriff', '#imeroleplay', '#imerp', '#ime'];
         try {
             $tagResponses = Http::pool(function ($pool) use ($tags) {
                 foreach ($tags as $tag) {
@@ -1517,7 +1517,7 @@ class YouTubeScraperService
         $policeKeywords = [
             '#imepolice', 'imepolice', 'ime police',
             '#imesheriff', 'imesheriff', 'ime sheriff',
-            'lspd', 'bcso', 'sasp', 'sapr', 'park ranger', 'parkranger',
+            'lspd', 'lssd', 'bcso', 'sasp', 'sapr', 'park ranger', 'parkranger',
             'police', 'polisi', 'patrol', 'patroli', 'cop', 'dinas', 'reserse',
             'satlantas', '10-8', 'sheriff', 'trooper', 'officer'
         ];
@@ -1577,7 +1577,7 @@ class YouTubeScraperService
         $policeDutySignals = [
             '#imepolice', 'imepolice', 'ime police',
             '10-8', '108', 'on duty', 'onduty',
-            '#lspd', 'lspd', '#bcso', 'bcso', '#sasp', 'sasp', '#sapr', 'sapr',
+            '#lspd', 'lspd', '#lssd', 'lssd', '#bcso', 'bcso', '#sasp', 'sasp', '#sapr', 'sapr',
             'patroli', 'polisi', 'sheriff', 'trooper', 'swat', 'k9'
         ];
 

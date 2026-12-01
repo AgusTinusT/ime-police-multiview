@@ -252,7 +252,7 @@ async function handleSubmit() {
                         <SelectItem value="warning">Warning (Amber)</SelectItem>
                         <SelectItem value="danger">Danger (Merah)</SelectItem>
                         <SelectItem value="dept-lspd">LSPD</SelectItem>
-                        <SelectItem value="dept-bcso">BCSO</SelectItem>
+                        <SelectItem value="dept-bcso">LSSD</SelectItem>
                         <SelectItem value="dept-sasp">SASP</SelectItem>
                         <SelectItem value="dept-sapr">SAPR</SelectItem>
                     </SelectContent>

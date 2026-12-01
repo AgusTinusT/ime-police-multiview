@@ -236,7 +236,7 @@
 
         <!-- Roleplay Story Message -->
         <div class="message-body">
-            Salam untuk seluruh petinggi <strong>SASP, LSPD, BCSO</strong>, dan Penegak Hukum San Andreas.<br><br>
+            Salam untuk seluruh petinggi <strong>SASP, LSPD, LSSD</strong>, dan Penegak Hukum San Andreas.<br><br>
             Kalian pikir kalian bisa menahan saudara kami, <strong>Jordan Kalux</strong>, tanpa konsekuensi?
             Mulai detik ini, seluruh jaringan komunikasi satelit, kamera pantau lalu lintas, dan portal <strong>Police Multiview</strong> berada di bawah kuasa <strong>VAGABOND</strong>.
             <br><br>

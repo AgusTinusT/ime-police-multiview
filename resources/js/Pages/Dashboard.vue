@@ -182,7 +182,7 @@ const defaultHeroSlides = computed(() => [
         slide_type: "standard",
         title: "IME POLICE BODYCAM STREAMING",
         subtitle:
-            "Pusat pemantauan taktis & live streaming bodycam perwira LSPD, BCSO, SASP, dan SAPR secara bersamaan dalam mode multiview interaktif.",
+            "Pusat pemantauan taktis & live streaming bodycam perwira LSPD, LSSD, SASP, dan SAPR secara bersamaan dalam mode multiview interaktif.",
         image_desktop_url: "/images/cars-police-twopov.jpg",
         image_alt: "IME Police Bodycam Streaming",
         badge_label: "LIVE MULTIVIEW • SASP COMMAND",
@@ -485,7 +485,7 @@ onMounted(() => {
     <Head :title="$t('dashboard.title')">
         <meta
             name="description"
-            content="Pusat pemantauan taktis & live streaming bodycam perwira kepolisian IME Roleplay (LSPD, BCSO, SASP, SAPR). Pantau seluruh siaran langsung perwira patroli secara multiview interaktif."
+            content="Pusat pemantauan taktis & live streaming bodycam perwira kepolisian IME Roleplay (LSPD, LSSD, SASP, SAPR). Pantau seluruh siaran langsung perwira patroli secara multiview interaktif."
         />
         <meta
             property="og:title"

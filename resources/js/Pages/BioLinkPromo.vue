@@ -59,7 +59,7 @@ const props = defineProps({
 const showOfficerClaimModal = ref(false);
 const searchQuery = ref("");
 const selectedDept = ref("ALL");
-const departments = ["ALL", "LSPD", "BCSO", "SASP", "SAPR"];
+const departments = ["ALL", "LSPD", "LSSD", "SASP", "SAPR"];
 
 const filteredBioLinks = computed(() => {
     const q = searchQuery.value.trim().toLowerCase();

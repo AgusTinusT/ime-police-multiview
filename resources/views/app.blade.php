@@ -9,7 +9,7 @@
         @php
             $meta = $page['props']['meta'] ?? [];
             $metaTitle = $meta['title'] ?? 'IME RP — SASP Police Duty | Live Officer Bodycam & Multiview';
-            $metaDesc = $meta['description'] ?? 'Pusat pemantauan taktis & live streaming bodycam perwira kepolisian IME Roleplay (LSPD, BCSO, SASP, SAPR). Pantau seluruh siaran langsung perwira patroli secara multiview interaktif.';
+            $metaDesc = $meta['description'] ?? 'Pusat pemantauan taktis & live streaming bodycam perwira kepolisian IME Roleplay (LSPD, LSSD, SASP, SAPR). Pantau seluruh siaran langsung perwira patroli secara multiview interaktif.';
             $metaImage = $meta['image'] ?? asset('images/icons/icon-512.png');
             $metaUrl = $meta['url'] ?? url()->current();
             $metaType = $meta['type'] ?? 'website';
@@ -49,7 +49,7 @@
 
         <title inertia>{{ $metaTitle }}</title>
         <meta name="description" content="{{ $metaDesc }}">
-        <meta name="keywords" content="IME RP, Police Duty, SASP, LSPD, BCSO, SAPR, Multiview, FiveM, GTA V Roleplay, Bodycam Polisi">
+        <meta name="keywords" content="IME RP, Police Duty, SASP, LSPD, LSSD, SAPR, Multiview, FiveM, GTA V Roleplay, Bodycam Polisi">
         <link rel="canonical" href="{{ $canonicalUrl }}">
         <meta name="robots" content="{{ $isNoIndex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' }}">
 

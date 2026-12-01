@@ -124,7 +124,7 @@ const getDeptCount = (deptId) => {
                 <Button
                     v-for="item in [
                         { id: 'LSPD', label: 'LSPD', icon: iconLspd },
-                        { id: 'BCSO', label: 'BCSO', icon: iconBcso },
+                        { id: 'LSSD', label: 'LSSD', icon: iconBcso },
                         { id: 'SASP', label: 'SASP', icon: iconSasp },
                         { id: 'SAPR', label: 'SAPR', icon: iconSapr },
                     ]"
@@ -180,7 +180,7 @@ const getDeptCount = (deptId) => {
                 v-for="mItem in [
                     { id: 'ALL', label: 'ALL', countKey: 'ALL' },
                     { id: 'LSPD', label: 'LSPD', countKey: 'LSPD' },
-                    { id: 'BCSO', label: 'BCSO', countKey: 'BCSO' },
+                    { id: 'LSSD', label: 'LSSD', countKey: 'LSSD' },
                     { id: 'SASP', label: 'SASP', countKey: 'SASP' },
                     { id: 'SAPR', label: 'SAPR', countKey: 'SAPR' },
                 ]"

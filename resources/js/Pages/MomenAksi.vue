@@ -203,7 +203,7 @@ onMounted(() => {
 
 // FILTERS & SEARCH STATE
 const searchQuery = ref("");
-const selectedDepartment = ref("ALL"); // 'ALL', 'LSPD', 'BCSO', 'SASP', 'SAPR'
+const selectedDepartment = ref("ALL"); // 'ALL', 'LSPD', 'LSSD', 'SASP', 'SAPR'
 const scopeFilter = ref("all"); // 'all', 'my_clips'
 const sortBy = ref("newest"); // 'newest', 'oldest', 'duration'
 

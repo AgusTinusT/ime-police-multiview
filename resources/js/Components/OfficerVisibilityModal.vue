@@ -116,7 +116,7 @@ const filteredOfficers = computed(() => {
     return list;
 });
 
-const departments = ["ALL", "LSPD", "BCSO", "SASP", "SAPR"];
+const departments = ["ALL", "LSPD", "LSSD", "SASP", "SAPR"];
 </script>
 
 <template>

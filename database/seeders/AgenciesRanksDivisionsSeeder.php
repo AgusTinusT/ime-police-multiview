@@ -41,8 +41,8 @@ class AgenciesRanksDivisionsSeeder extends Seeder
                 ],
             ],
             [
-                'agency_code' => 'BCSO',
-                'agency_name' => 'Blaine County Sheriff Office',
+                'agency_code' => 'LSSD',
+                'agency_name' => 'Los Santos Sheriff Department',
                 'jurisdiction' => 'County',
                 'ranks' => [
                     ['rank_title' => 'Sheriff', 'level' => 10, 'base_salary' => 15000],

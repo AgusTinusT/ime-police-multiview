@@ -342,7 +342,7 @@ const submitFeedbackForm = async () => {
                                     class="w-full h-9 px-3 rounded-md bg-background border border-input text-foreground text-xs focus:outline-hidden focus:ring-2 focus:ring-ring font-mono"
                                 >
                                     <option value="LSPD">LSPD (Police)</option>
-                                    <option value="BCSO">BCSO (Sheriff)</option>
+                                    <option value="LSSD">LSSD (Sheriff)</option>
                                     <option value="SASP">SASP (State Police)</option>
                                     <option value="SAPR">SAPR (Park Rangers)</option>
                                 </select>

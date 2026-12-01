@@ -78,7 +78,7 @@ const loadingDiscord = ref(true);
 const sendingDiscordTest = ref(false);
 const disconnectingDiscord = ref(false);
 
-const departments = ["ALL", "LSPD", "BCSO", "SASP", "SAPR"];
+const departments = ["ALL", "LSPD", "LSSD", "SASP", "SAPR"];
 
 const loadSubscriptions = async () => {
     loadingSubs.value = true;

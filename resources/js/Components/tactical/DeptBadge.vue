@@ -28,6 +28,7 @@ const deptClasses = computed(() => {
     switch (normalizedDept.value) {
         case "LSPD":
             return "border-dept-lspd/30 text-dept-lspd";
+        case "LSSD":
         case "BCSO":
         case "LSCSD":
             return "border-dept-bcso/30 text-dept-bcso";
@@ -52,7 +53,6 @@ const deptClasses = computed(() => {
             )
         "
     >
-        <span class="size-1.5 rounded-full shrink-0 bg-current opacity-90" aria-hidden="true" />
         <slot>{{ label || normalizedDept || "UNKNOWN" }}</slot>
     </Badge>
 </template>
