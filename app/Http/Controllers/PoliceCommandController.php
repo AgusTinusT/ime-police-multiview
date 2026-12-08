@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\Officer;
 use App\Models\ActiveStream;
 use App\Models\TacClip;
+use App\Models\TimestampNote;
 use App\Jobs\SyncOfficerStreamsJob;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
@@ -339,10 +340,26 @@ class PoliceCommandController extends Controller
                 ->values()
             : collect();
 
+        $canUseNotes = auth()->check() && auth()->user()->canUseTimestampNotes();
+
+        $personalNotes = $canUseNotes
+            ? TimestampNote::where('user_id', auth()->id())
+                ->where('video_id', $videoId)
+                ->orderBy('timestamp_seconds')
+                ->orderBy('id')
+                ->get()
+            : collect();
+
+        $personalNotesTotalCount = $canUseNotes
+            ? TimestampNote::where('user_id', auth()->id())->count()
+            : 0;
+
         return Inertia::render('Watch', [
             'stream' => $current,
             'clips' => $clips,
             'officerClips' => $officerClips,
+            'personalNotes' => $personalNotes,
+            'personalNotesTotalCount' => $personalNotesTotalCount,
             // ?t=95 starts the player at 95s; ?clip=ID highlights that TacClip.
             'startAt' => max(0, (int) $request->query('t', 0)),
             'highlightClipId' => $request->filled('clip') ? (int) $request->query('clip') : null,

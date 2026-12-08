@@ -71,6 +71,20 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * Check if user can create and manage personal timestamp notes (clipper & admin).
+     */
+    public function canUseTimestampNotes(): bool
+    {
+        if ($this->isAdmin()) {
+            return true;
+        }
+
+        $role = strtolower((string) ($this->role ?? ''));
+
+        return in_array($role, ['clips', 'clipper'], true) || $this->canTrimVideo();
+    }
+
+    /**
      * Get user's resolved clipper tier code.
      */
     public function getClipperTier(): string

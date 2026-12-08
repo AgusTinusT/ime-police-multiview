@@ -1,6 +1,6 @@
 <script setup>
 import { Head, Link, router } from "@inertiajs/vue3";
-import { ExternalLink, LayoutGrid, MessageSquareOff, Scissors } from "@lucide/vue";
+import { BookmarkPlus, ExternalLink, LayoutGrid, MessageSquareOff, Scissors } from "@lucide/vue";
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 
 import TacticalLayout from "@/Layouts/TacticalLayout.vue";
@@ -8,6 +8,7 @@ import OfficerSubscribeButton from "@/Components/OfficerSubscribeButton.vue";
 import WatchMomenDialog from "@/Components/WatchMomenDialog.vue";
 import WatchMomenList from "@/Components/WatchMomenList.vue";
 import WatchSideItem from "@/Components/WatchSideItem.vue";
+import WatchTimestampNotes from "@/Components/WatchTimestampNotes.vue";
 import { useWatchPlayer } from "@/Composables/useWatchPlayer";
 import { useAnalytics } from "@/Composables/useAnalytics";
 import { DeptBadge, LiveBadge, OfficerAvatar } from "@/Components/tactical";
@@ -22,6 +23,8 @@ const props = defineProps({
     replays: { type: Array, default: () => [] },
     clips: { type: Array, default: () => [] },
     officerClips: { type: Array, default: () => [] },
+    personalNotes: { type: Array, default: () => [] },
+    personalNotesTotalCount: { type: Number, default: 0 },
     startAt: { type: Number, default: 0 },
     highlightClipId: { type: Number, default: null },
 });
@@ -93,6 +96,31 @@ const openClip = () => {
 const onClipCreated = (clip) => {
     momentClips.value = [...momentClips.value, clip].sort((a, b) => a.start_seconds - b.start_seconds);
     activeClipId.value = clip.id;
+};
+
+// Personal timestamp notes (clipper private bookmarks)
+const notesList = ref([...props.personalNotes]);
+watch(() => props.personalNotes, (v) => {
+    notesList.value = [...v];
+});
+const notesTotalCount = ref(props.personalNotesTotalCount);
+watch(() => props.personalNotesTotalCount, (v) => {
+    notesTotalCount.value = v;
+});
+const desktopNotesRef = ref(null);
+const mobileNotesRef = ref(null);
+const mobileTab = ref(props.highlightClipId || props.clips.length ? "moments" : "more");
+const seekAndScroll = (seconds) => {
+    seekTo(seconds);
+    playerEl.value?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+};
+const quickMarkTimestamp = () => {
+    if (isDesktop.value) {
+        desktopNotesRef.value?.captureAndFocus?.();
+    } else {
+        mobileTab.value = "notes";
+        setTimeout(() => mobileNotesRef.value?.captureAndFocus?.(), 50);
+    }
 };
 // Description: collapse only when it would actually be clipped. Short but
 // multi-line text ("Main game o3o\n\nBisa donasi sini\nhttps://...") used to lose
@@ -222,6 +250,18 @@ onUnmounted(() => {
                             <Button size="sm" variant="secondary" class="rounded-full" @click="openClip">
                                 <Scissors /> {{ $t('watch_clips.clip') }}
                             </Button>
+                            <Button
+                                v-if="$page.props.auth?.user?.can_use_timestamp_notes"
+                                size="sm"
+                                variant="secondary"
+                                class="rounded-full"
+                                @click="quickMarkTimestamp"
+                            >
+                                <BookmarkPlus /> Tandai Waktu
+                                <Badge v-if="notesList.length" variant="outline" class="ml-0.5 px-1.5 py-0 font-mono text-xs">
+                                    {{ notesList.length }}
+                                </Badge>
+                            </Button>
                             <Button v-if="channelUrl" as-child size="sm" class="rounded-full">
                                 <a :href="channelUrl" target="_blank" rel="noopener">{{ $t('watch.channel') }}</a>
                             </Button>
@@ -272,29 +312,52 @@ onUnmounted(() => {
                         </button>
                     </div>
 
-                    <!-- Desktop: Momen Aksi under the description -->
-                    <div v-if="isDesktop" class="mt-6 grid gap-6 xl:grid-cols-2">
-                        <section>
-                            <h2 class="mb-2 text-sm font-bold text-foreground">{{ $t('watch_clips.moments_here') }}</h2>
-                            <WatchMomenList v-if="momentClips.length" :clips="momentClips" :active-id="activeClipId" @seek="playClip" />
-                            <p v-else class="text-sm text-muted-foreground">{{ $t('watch_clips.empty') }}</p>
-                        </section>
-                        <section v-if="officerClips.length">
-                            <h2 class="mb-2 text-sm font-bold text-foreground">{{ $t('watch_clips.moments_officer', { name: officerName }) }}</h2>
-                            <WatchMomenList :clips="officerClips" :same-video="false" />
-                        </section>
+                    <!-- Desktop: Personal Timestamp Notes + Momen Aksi under the description -->
+                    <div v-if="isDesktop" class="mt-6 space-y-6">
+                        <WatchTimestampNotes
+                            ref="desktopNotesRef"
+                            v-model:notes="notesList"
+                            v-model:total-count="notesTotalCount"
+                            :stream="stream"
+                            :get-current-time="getCurrentTime"
+                            :seek-to="seekAndScroll"
+                        />
+                        <div class="grid gap-6 xl:grid-cols-2">
+                            <section>
+                                <h2 class="mb-2 text-sm font-bold text-foreground">{{ $t('watch_clips.moments_here') }}</h2>
+                                <WatchMomenList v-if="momentClips.length" :clips="momentClips" :active-id="activeClipId" @seek="playClip" />
+                                <p v-else class="text-sm text-muted-foreground">{{ $t('watch_clips.empty') }}</p>
+                            </section>
+                            <section v-if="officerClips.length">
+                                <h2 class="mb-2 text-sm font-bold text-foreground">{{ $t('watch_clips.moments_officer', { name: officerName }) }}</h2>
+                                <WatchMomenList :clips="officerClips" :same-video="false" />
+                            </section>
+                        </div>
                     </div>
                 </div>
 
                 <!-- Phones & tablets: tabs under the player -->
-                <Tabs v-if="!isDesktop" :default-value="highlightClipId || momentClips.length ? 'moments' : 'more'" class="mt-4 px-3 pb-24 sm:px-4">
+                <Tabs v-if="!isDesktop" v-model="mobileTab" class="mt-4 px-3 pb-24 sm:px-4">
                     <TabsList class="w-full">
                         <TabsTrigger value="more" class="flex-1">{{ $t('watch.tab_more') }}</TabsTrigger>
+                        <TabsTrigger value="notes" class="flex-1">
+                            Catatan<span v-if="notesList.length" class="ml-1 text-muted-foreground">{{ notesList.length }}</span>
+                        </TabsTrigger>
                         <TabsTrigger value="moments" class="flex-1">
                             {{ $t('watch_clips.tab_moments') }}<span v-if="momentClips.length" class="ml-1 text-muted-foreground">{{ momentClips.length }}</span>
                         </TabsTrigger>
                         <TabsTrigger value="chat" class="flex-1">{{ $t('watch.tab_chat') }}</TabsTrigger>
                     </TabsList>
+                    <TabsContent value="notes" class="mt-3">
+                        <WatchTimestampNotes
+                            ref="mobileNotesRef"
+                            v-model:notes="notesList"
+                            v-model:total-count="notesTotalCount"
+                            :stream="stream"
+                            :get-current-time="getCurrentTime"
+                            :seek-to="seekAndScroll"
+                        />
+                    </TabsContent>
                     <TabsContent value="moments" class="mt-3 space-y-5">
                         <section>
                             <WatchMomenList v-if="momentClips.length" :clips="momentClips" :active-id="activeClipId" @seek="playClip" />

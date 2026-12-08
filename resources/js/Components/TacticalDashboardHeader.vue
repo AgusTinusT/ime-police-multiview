@@ -11,6 +11,7 @@ import {
     DropdownMenuTrigger,
 } from "@/Components/ui/dropdown-menu";
 import {
+    Bookmark,
     ChevronDown,
     CircleQuestionMark,
     Clapperboard,
@@ -291,6 +292,24 @@ onUnmounted(() => {
                         <Badge variant="success" class="px-1.5 py-0 font-mono font-extrabold">
                             BETA
                         </Badge>
+                    </Link>
+
+                    <!-- Personal Timestamp Notes Link (Clipper & Admin) -->
+                    <Link
+                        v-if="$page.props.auth?.user?.can_use_timestamp_notes"
+                        href="/catatan"
+                        :class="
+                            cn(
+                                'px-2.5 py-1.5 text-xs lg:px-3.5 lg:py-2 lg:text-sm font-medium rounded-full transition shrink-0 flex items-center gap-1.5',
+                                isUrlActive('/catatan')
+                                    ? 'text-primary bg-primary/15 ring-1 ring-primary/60 font-bold'
+                                    : 'text-foreground/80 hover:text-foreground hover:bg-foreground/10',
+                            )
+                        "
+                        title="Catatan Timestamp Saya"
+                    >
+                        <Bookmark class="hidden size-4 lg:block" />
+                        <span>Catatan</span>
                     </Link>
 
                     <!-- More: secondary pages (report/feedback, updates, help) -->

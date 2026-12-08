@@ -198,12 +198,22 @@ Route::middleware('auth')->prefix('api/v1/clipper-requests')->group(function () 
 });
 
 use App\Http\Controllers\ClipperDelegationController;
+use App\Http\Controllers\TimestampNoteController;
 
 // Officer / Clipper Delegation API (2-Slot Assignment & Revocation)
 Route::middleware('auth')->prefix('api/v1/clipper-delegations')->group(function () {
     Route::get('/', [ClipperDelegationController::class, 'index']);
     Route::post('/assign', [ClipperDelegationController::class, 'assign'])->middleware('throttle:10,1');
     Route::delete('/{id}', [ClipperDelegationController::class, 'revoke']);
+});
+
+// Personal YouTube Timestamp Notes Page & API (Clipper personal bookmarks)
+Route::get('/catatan', [TimestampNoteController::class, 'page'])->name('timestamp-notes.index');
+Route::middleware('auth')->prefix('api/v1/timestamp-notes')->group(function () {
+    Route::get('/', [TimestampNoteController::class, 'index']);
+    Route::post('/', [TimestampNoteController::class, 'store'])->middleware('throttle:30,1');
+    Route::patch('/{id}', [TimestampNoteController::class, 'update'])->middleware('throttle:30,1');
+    Route::delete('/{id}', [TimestampNoteController::class, 'destroy']);
 });
 
 
