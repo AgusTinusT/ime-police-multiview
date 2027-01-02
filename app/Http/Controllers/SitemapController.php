@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Officer;
 use App\Models\OfficerBioProfile;
 use App\Models\Squad;
 use Illuminate\Http\Response;
@@ -105,7 +106,9 @@ class SitemapController extends Controller
         // 2. Dynamic Officer Bio-Links (/@{slug})
         $bioProfiles = OfficerBioProfile::where('is_suspended', false)
             ->whereNotNull('slug')
-            ->whereHas('officer', fn ($q) => $q->where('is_active', true))
+            ->whereHas('officer', fn ($q) => $q->where('is_active', true)
+                // Unclaimed listed officers redirect to their duty profile below.
+                ->where(fn ($o) => $o->whereNotNull('user_id')->orWhere('is_listed', false)))
             ->get();
 
         foreach ($bioProfiles as $profile) {
@@ -115,6 +118,16 @@ class SitemapController extends Controller
                 'lastmod' => $lastmod,
                 'changefreq' => 'daily',
                 'priority' => '0.8',
+            ];
+        }
+
+        // Officer duty profiles (/officers/{id}-{name})
+        foreach (Officer::roster()->get(['id', 'officer_name', 'updated_at']) as $officer) {
+            $urls[] = [
+                'loc' => $baseUrl . $officer->profile_path,
+                'lastmod' => $officer->updated_at ? $officer->updated_at->toAtomString() : $now,
+                'changefreq' => 'daily',
+                'priority' => '0.7',
             ];
         }
 

@@ -279,6 +279,7 @@ class PublicPageTest extends TestCase
         config(['cache.default' => 'database']);
 
         $officer = Officer::create([
+            'user_id' => $this->createVerifiedUser()->id,
             'channel_id' => 'UC_DB_CACHE_VIEW',
             'handle' => '@dbcacheview',
             'streamer_name' => 'DB Cache Streamer',
@@ -309,6 +310,7 @@ class PublicPageTest extends TestCase
     public function test_public_page_and_live_status_include_viewers_count(): void
     {
         $officer = Officer::create([
+            'user_id' => $this->createVerifiedUser()->id,
             'channel_id' => 'UC_LIVE_VIEWERS',
             'handle' => '@liveviewers',
             'streamer_name' => 'Live Streamer',
@@ -355,7 +357,7 @@ class PublicPageTest extends TestCase
 
     public function test_public_bio_page_displays_promo_nudge_for_guests(): void
     {
-        $officer = $this->createOfficer();
+        $officer = $this->createOfficer(['user_id' => $this->createVerifiedUser()->id]);
         $profile = BioProfileService::ensureBioProfile($officer);
 
         $response = $this->get("/@{$profile->slug}");

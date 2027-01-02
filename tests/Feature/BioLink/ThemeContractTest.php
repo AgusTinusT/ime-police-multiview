@@ -52,6 +52,7 @@ class ThemeContractTest extends TestCase
     public function test_public_bio_page_receives_theme_contract(): void
     {
         $officer = Officer::create([
+            'user_id' => User::factory()->create()->id,
             'channel_id' => 'UC_THEME_CONTRACT',
             'handle' => '@themecontract',
             'streamer_name' => 'Theme Streamer',

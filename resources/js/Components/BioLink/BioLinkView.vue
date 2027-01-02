@@ -26,6 +26,7 @@ import {
     PlaySquare,
     Eye,
     Users,
+    IdCard,
 } from "@lucide/vue";
 
 // The visible bio-link page. Rendered by Pages/Public/BioLink.vue for visitors
@@ -433,6 +434,15 @@ const blockNavigation = (event) => {
                     description="Perwira ini belum menambahkan tautan publik."
                 />
             </div>
+
+            <Button
+                v-if="officer.duty_profile_url && !contained && !isSuspended"
+                as-child
+                variant="ghost"
+                class="mt-8 min-h-10 text-muted-foreground hover:text-foreground"
+            >
+                <Link :href="officer.duty_profile_url"><IdCard class="size-4" /> Lihat profil dinas</Link>
+            </Button>
 
             <!-- WATERMARK FOOTER -->
             <footer class="w-full mt-12 pt-6 border-t border-border flex flex-col items-center text-center gap-2 text-muted-foreground font-mono text-xs">

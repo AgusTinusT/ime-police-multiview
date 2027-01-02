@@ -43,6 +43,11 @@ Route::get('/watch/{videoId}', [PoliceCommandController::class, 'watch'])
 
 // Dedicated Standalone Pages
 Route::get('/officers', [PoliceCommandController::class, 'officers'])->name('officers.index');
+Route::get('/officers/{officer}', [\App\Http\Controllers\OfficerProfileController::class, 'show'])
+    ->where('officer', '[0-9]+(-[a-z0-9-]+)?')->name('officers.show');
+Route::middleware(['auth', 'verified'])
+    ->get('/officers/{officer}/klaim', [\App\Http\Controllers\OfficerProfileController::class, 'claim'])
+    ->whereNumber('officer')->name('officers.claim');
 Route::get('/ranking', [PoliceCommandController::class, 'rankingPage'])->name('ranking');
 // Momen Aksi (community timestamp highlights, formerly "TacClips" at /action-clips)
 Route::get('/momen', [PoliceCommandController::class, 'momenPage'])->name('momen');

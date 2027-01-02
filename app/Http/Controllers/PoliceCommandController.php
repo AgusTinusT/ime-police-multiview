@@ -707,6 +707,7 @@ class PoliceCommandController extends Controller
                     'is_hiatus' => (bool) $officer->is_hiatus,
                     'live_video_id' => $liveStream ? $liveStream->video_id : null,
                     'bio_slug' => $bioSlug,
+                    'profile_url' => $officer->profile_path,
                 ];
             });
 

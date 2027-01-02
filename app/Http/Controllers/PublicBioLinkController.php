@@ -100,8 +100,13 @@ class PublicBioLinkController extends Controller
             abort(404, 'Halaman bio-link sedang dinonaktifkan.');
         }
 
-        // Precedence 4: Unclaimed officer -> basic roster page without links
+        // Precedence 4: Unclaimed officer -> the duty profile, which carries the claim button.
+        // Temporary redirect: /@{slug} becomes the bio page once the officer is claimed.
+        // Unlisted officers have no duty profile and keep the basic page without links.
         $isUnclaimed = $officer->user_id === null;
+        if ($isUnclaimed && $officer->is_listed) {
+            return redirect()->to($officer->profile_path);
+        }
 
         // Increment daily view stats in cache (T-08)
         $this->recordPageView($profile);
@@ -149,6 +154,7 @@ class PublicBioLinkController extends Controller
                     'agency_badge_url' => $officer->agency?->badge_logo_url,
                     'avatar_url' => $officer->public_avatar_url,
                     'duty_status' => $officer->duty_status,
+                    'duty_profile_url' => $officer->is_listed ? $officer->profile_path : null,
                     'is_live' => $activeStream !== null,
                     'live_stream' => $activeStream ? [
                         'video_id' => $activeStream->video_id,
