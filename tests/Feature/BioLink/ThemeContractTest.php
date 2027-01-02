@@ -13,12 +13,13 @@ class ThemeContractTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const THEME_ONLY_BUTTON_STYLES = ['pursuit_stripe', 'plate_carrier'];
+    private const THEME_ONLY_BUTTON_STYLES = ['pursuit_stripe', 'plate_carrier', 'evidence_tag'];
 
     // Must match BACKDROPS / HEADINGS in resources/js/Components/BioLink/BioLinkView.vue.
     private const BACKDROPS = [
         'grid', 'glass_radar', 'trooper_highway', 'metro_skyline', 'county_star',
         'ranger_forest', 'stealth_carbon', 'srt_pursuit', 'swat_nightops',
+        'evidence_board',
     ];
     private const HEADINGS = ['default', 'pursuit', 'stencil'];
 

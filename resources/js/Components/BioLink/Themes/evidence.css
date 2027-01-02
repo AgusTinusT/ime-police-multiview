@@ -1,0 +1,52 @@
+/* "Evidence Board" bio-link theme. Cork and paper replace the slate tokens, so
+   every component on the page recolours by itself; nothing here leaks out of
+   .bio-evidence. */
+.bio-evidence {
+    --background: #24160b;
+    --foreground: #f5ecd9;
+    --muted: #4a3019;
+    --muted-foreground: #e6d8bf;
+    --accent: #4a3019;
+    --accent-foreground: #f5ecd9;
+    --border: #7a5936;
+    --input: #7a5936;
+}
+
+/* Anything printed on paper: dark ink, darker shades of the same badge hues. */
+.bio-evidence .evidence-paper {
+    --card: #efe6d0;
+    --background: #efe6d0;
+    --foreground: #2a2017;
+    --card-foreground: #2a2017;
+    --muted: #dccfb0;
+    --muted-foreground: #524029;
+    --accent: #dccfb0;
+    --accent-foreground: #2a2017;
+    --border: #b39c70;
+    --input: #b39c70;
+    --dept-lspd: #1d4ed8;
+    --dept-bcso: #854d0e;
+    --dept-sasp: #334155;
+    --dept-sapr: #047857;
+    border-color: transparent;
+    border-radius: 2px;
+    background: var(--card);
+    color: var(--foreground);
+    box-shadow:
+        0 1px 1px rgb(0 0 0 / 0.3),
+        0 10px 18px rgb(0 0 0 / 0.42);
+}
+.bio-evidence .evidence-paper.evidence-manila {
+    --card: #dcc494;
+}
+
+.bio-evidence .evidence-pin {
+    border-radius: 9999px;
+    background: radial-gradient(
+        circle at 35% 30%,
+        color-mix(in oklab, var(--primary) 30%, white),
+        var(--primary) 48%,
+        color-mix(in oklab, var(--primary) 45%, black)
+    );
+    box-shadow: 2px 5px 4px rgb(0 0 0 / 0.5);
+}
