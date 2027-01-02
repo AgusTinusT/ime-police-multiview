@@ -171,5 +171,16 @@ export const fallbackThemePresets = {
         heading: "stencil",
         agency: null,
     },
+    evidence_board: {
+        name: "Evidence Board",
+        description: "Papan gabus detektif dengan polaroid, label barang bukti & benang merah",
+        accent: "#6bb5d6",
+        accent_2: "#f2cf5b",
+        surface: "#3a2616",
+        backdrop: "evidence_board",
+        button_style: "evidence_tag",
+        heading: "default",
+        agency: null,
+    },
 };
 

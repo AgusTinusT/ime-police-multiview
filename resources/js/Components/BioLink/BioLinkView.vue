@@ -14,6 +14,9 @@ import {
     TacticalFrame,
     EmptyState,
 } from "@/Components/tactical";
+import EvidencePolaroid from "@/Components/BioLink/Themes/EvidencePolaroid.vue";
+import EvidenceTag from "@/Components/BioLink/Themes/EvidenceTag.vue";
+import "@/Components/BioLink/Themes/evidence.css";
 import VerifiedBadge from "@/Components/BioLink/VerifiedBadge.vue";
 import OfficerSubscribeButton from "@/Components/OfficerSubscribeButton.vue";
 import {
@@ -82,10 +85,16 @@ const BACKDROPS = {
     stealth_carbon: lazy(() => import("@/Components/BioLink/Themes/StealthCarbonBackdrop.vue")),
     srt_pursuit: lazy(() => import("@/Components/BioLink/Themes/SrtPursuitBackdrop.vue")),
     swat_nightops: lazy(() => import("@/Components/BioLink/Themes/SwatNightOpsBackdrop.vue")),
+    evidence_board: lazy(() => import("@/Components/BioLink/Themes/EvidenceBoardBackdrop.vue")),
 };
 const isPreview = computed(() => !!(props.themeKey && props.themes?.[props.themeKey]));
 const theme = computed(() => props.themes?.[isPreview.value ? props.themeKey : props.profile?.theme_preset] || {});
 const backdrop = computed(() => BACKDROPS[theme.value.backdrop] || null);
+// The one theme that also swaps markup: polaroid identity and numbered evidence tags.
+const isEvidence = computed(() => theme.value.backdrop === "evidence_board");
+const showLiveCard = computed(
+    () => !!(props.officer.is_live && props.profile.show_live_stream_banner && props.officer.live_stream),
+);
 const HEADINGS = {
     pursuit: "font-heading text-3xl font-extrabold uppercase italic leading-none tracking-tight",
     // Wide caps, like the lettering on a tactical vest.
@@ -127,6 +136,9 @@ const themeStyle = computed(() => {
 const buttonStyleClass = computed(() => {
     const s = theme.value.button_style || props.profile?.button_style || "glass_tactical";
     switch (s) {
+        // Manila paper; URL links are drawn by EvidenceTag, this styles the partner cards.
+        case "evidence_tag":
+            return "evidence-paper evidence-manila";
         // Hard left edge in the accent colour, like a pursuit livery stripe.
         case "pursuit_stripe":
             return "rounded-l-none rounded-r-lg border-l-4 border-y-border border-r-border border-l-primary bg-background/70 backdrop-blur-sm hover:bg-primary/10";
@@ -162,6 +174,7 @@ const blockNavigation = (event) => {
         :class="[
             'bg-background text-foreground flex flex-col items-center px-4 py-8 relative overflow-x-hidden selection:bg-primary selection:text-primary-foreground font-sans',
             contained ? 'min-h-full [contain:paint]' : 'min-h-screen',
+            isEvidence && 'bio-evidence',
         ]"
         :style="themeStyle"
         @click.capture="blockNavigation"
@@ -210,6 +223,14 @@ const blockNavigation = (event) => {
 
             <!-- OFFICER PROFILE HERO: avatar → name (+verified) → one meta line → tagline -->
             <div class="w-full flex flex-col items-center text-center mb-8">
+                <EvidencePolaroid
+                    v-if="isEvidence"
+                    :officer="officer"
+                    :verified="!!profile.is_verified"
+                    :streamer-name="showStreamerName ? officer.streamer_name : ''"
+                    :show-live="!!officer.is_live && !showLiveCard"
+                />
+                <template v-else>
                 <div class="relative mb-4">
                     <OfficerAvatar
                         :src="officer.avatar_url || 'https://api.dicebear.com/7.x/bottts/svg?seed=officer'"
@@ -253,6 +274,7 @@ const blockNavigation = (event) => {
                     <span aria-hidden="true">·</span>
                     <span class="font-mono">{{ officer.callsign }}</span>
                 </div>
+                </template>
 
                 <Badge
                     v-if="profile.is_unclaimed"
@@ -274,8 +296,11 @@ const blockNavigation = (event) => {
 
             <!-- LIVE PATROL STREAM CARD (IF ACTIVE & ENABLED) -->
             <Card
-                v-if="officer.is_live && profile.show_live_stream_banner && officer.live_stream"
-                class="w-full mb-6 p-4 rounded-2xl bg-card border-live/40 shadow-xl relative overflow-hidden group"
+                v-if="showLiveCard"
+                :class="[
+                    'w-full mb-6 p-4 rounded-2xl bg-card border-live/40 shadow-xl relative overflow-hidden group',
+                    isEvidence && 'evidence-paper border-t-4 border-t-live!',
+                ]"
             >
                 <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
                     <LiveBadge label="Sedang patroli" />
@@ -355,7 +380,17 @@ const blockNavigation = (event) => {
             <!-- NORMAL CONTENT -->
             <div v-else class="w-full space-y-6">
                 <!-- Links, exactly in the order the officer set; support links stand out by colour -->
-                <section v-if="urlLinks.length > 0" class="space-y-2" aria-label="Tautan">
+                <section v-if="urlLinks.length > 0 && isEvidence" class="space-y-4" aria-label="Tautan">
+                    <EvidenceTag
+                        v-for="(link, i) in urlLinks"
+                        :key="link.id"
+                        :link="link"
+                        :number="i + 1"
+                        :highlight="link.link_type === 'donation'"
+                        :last="i === urlLinks.length - 1"
+                    />
+                </section>
+                <section v-else-if="urlLinks.length > 0" class="space-y-2" aria-label="Tautan">
                     <template v-for="link in urlLinks" :key="link.id">
                         <TacticalFrame v-if="link.id === featuredDonationId" variant="panel" accent="highlight">
                             <PublicLinkButton :link="link" tone="highlight" framed />
