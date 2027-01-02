@@ -46,6 +46,11 @@ const props = defineProps({
         type: Boolean,
         default: false,
     },
+    // Opened from an officer's profile: that officer is already chosen.
+    officer: {
+        type: Object,
+        default: null,
+    },
 });
 
 const emit = defineEmits(["close", "claimed"]);
@@ -60,6 +65,12 @@ const claimMode = ref("youtube");
 
 // Form state
 const selectedOfficerId = ref("");
+const pickingAnother = ref(false);
+const presetOfficer = computed(() =>
+    !pickingAnother.value && props.officer
+        ? unclaimedOfficers.value.find((o) => o.id === props.officer.id) || null
+        : null,
+);
 const proofDiscordTag = ref("");
 const notes = ref("");
 const isSubmitting = ref(false);
@@ -99,6 +110,10 @@ const loadData = async () => {
         ]);
         unclaimedOfficers.value = officersRes.data.officers || [];
         myClaims.value = claimsRes.data.claims || [];
+
+        if (presetOfficer.value) {
+            selectedOfficerId.value = presetOfficer.value.id;
+        }
 
         const pendingYt = myClaims.value.find((c) => c.status === "pending" && c.verification_method === "youtube_token");
         if (pendingYt) {
@@ -236,6 +251,7 @@ watch(
     () => props.show,
     (newVal) => {
         if (newVal) {
+            pickingAnother.value = false;
             loadData();
         }
     }
@@ -418,7 +434,19 @@ onMounted(() => {
                         </TabsList>
 
                         <!-- Search & Select Officer -->
-                        <div class="space-y-1.5">
+                        <div
+                            v-if="presetOfficer"
+                            class="flex items-center justify-between gap-3 rounded-xl border border-success/40 bg-success/10 p-3"
+                        >
+                            <p class="min-w-0 text-sm text-foreground">
+                                <span class="block truncate font-bold">{{ presetOfficer.officer_name }}</span>
+                                <span class="block truncate text-xs text-muted-foreground">
+                                    {{ presetOfficer.department }} · {{ presetOfficer.callsign }} · sudah terpilih
+                                </span>
+                            </p>
+                            <Button type="button" variant="ghost" size="sm" @click="pickingAnother = true">Ganti</Button>
+                        </div>
+                        <div v-else class="space-y-1.5">
                             <Label class="text-xs font-mono uppercase text-muted-foreground">
                                 Pilih Profil Perwira Dinas Anda
                             </Label>

@@ -23,6 +23,7 @@ class SeoAndSitemapTest extends TestCase
     private function createOfficerWithProfile(string $slug = 'gusti_patrol'): OfficerBioProfile
     {
         $officer = Officer::create([
+            'user_id' => \App\Models\User::factory()->create()->id,
             'channel_id' => 'UC_TEST_' . uniqid(),
             'officer_name' => 'Gusti Patrol',
             'streamer_name' => 'Gusti Stream',

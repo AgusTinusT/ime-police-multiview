@@ -1,8 +1,8 @@
 <script setup>
 import TacticalLayout from "@/Layouts/TacticalLayout.vue";
 import OfficerSubscribeButton from "@/Components/OfficerSubscribeButton.vue";
-import { Head, Link, usePage } from "@inertiajs/vue3";
-import { computed, ref } from "vue";
+import { Head, Link, router, usePage } from "@inertiajs/vue3";
+import { computed, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 import {
@@ -13,11 +13,11 @@ import {
     UserPlus,
     Download,
     LayoutGrid,
-    Link2,
     Table as TableIcon,
     X,
 } from "@lucide/vue";
 
+import { useDirectoryReturn } from "@/Composables/useDirectoryReturn";
 import logoBcso from "@/Components/Icons/LSCSD_256.jpg";
 import logoLspd from "@/Components/Icons/LSPD_256.jpg";
 import logoSapr from "@/Components/Icons/SAPR_256.png";
@@ -26,7 +26,6 @@ import { Button } from "@/Components/ui/button";
 import { Badge } from "@/Components/ui/badge";
 import { Card } from "@/Components/ui/card";
 import { Input } from "@/Components/ui/input";
-import { Separator } from "@/Components/ui/separator";
 import {
     Table,
     TableBody,
@@ -44,13 +43,6 @@ import {
     DialogTitle,
 } from "@/Components/ui/dialog";
 import {
-    Sheet,
-    SheetContent,
-    SheetHeader,
-    SheetTitle,
-    SheetFooter,
-} from "@/Components/ui/sheet";
-import {
     PageContainer,
     DeptBadge,
     LiveBadge,
@@ -60,6 +52,7 @@ import {
 } from "@/Components/tactical";
 
 const { t } = useI18n();
+const { rememberDirectory } = useDirectoryReturn();
 
 const props = defineProps({
     initialOfficers: {
@@ -140,22 +133,6 @@ const getInitialSort = () => {
 const sortBy = ref(getInitialSort()); // 'rank' | 'name'
 const viewMode = ref("grid"); // 'grid' | 'table'
 
-// Drawer State
-const activeOfficer = ref(null);
-
-// Channel page for the profile drawer: handle first, then a real channel ID
-// (seeded placeholders start with "UC_").
-const activeChannelUrl = computed(() => {
-    const o = activeOfficer.value;
-    if (!o) return null;
-    const handle = String(o.handle || "").trim();
-    if (handle) return `https://www.youtube.com/${handle.startsWith("@") ? handle : `@${handle}`}`;
-    const channelId = String(o.channel_id || "");
-    if (channelId && !channelId.startsWith("UC_")) return `https://www.youtube.com/channel/${channelId}`;
-    return null;
-});
-const isDrawerOpen = ref(false);
-
 // Add Officer Modal State
 const isAddModalOpen = ref(false);
 const newOfficerForm = ref({
@@ -228,14 +205,41 @@ const triggerToast = (msg) => {
     }, 3000);
 };
 
-// Open Officer Detail Drawer
-const openDrawer = (officer) => {
-    activeOfficer.value = officer;
-    isDrawerOpen.value = true;
+// The filters travel in the history entry, so "back" from a profile restores them.
+const FILTERS_KEY = "officer-directory";
+const leaveForProfile = () => {
+    router.remember(
+        {
+            dept: selectedDept.value,
+            search: searchQuery.value,
+            status: statusFilter.value,
+            sort: sortBy.value,
+            view: viewMode.value,
+        },
+        FILTERS_KEY,
+    );
+    rememberDirectory();
 };
 
-const closeDrawer = () => {
-    isDrawerOpen.value = false;
+const savedFilters = router.restore(FILTERS_KEY);
+if (savedFilters) {
+    selectedDept.value = savedFilters.dept;
+    searchQuery.value = savedFilters.search;
+    statusFilter.value = savedFilters.status;
+    sortBy.value = savedFilters.sort;
+    viewMode.value = savedFilters.view;
+}
+onMounted(() => {
+    if (savedFilters) selectDept(savedFilters.dept);
+});
+
+// Officers just added from the form have no profile page until the next load.
+const profileTag = (officer) => (officer.profile_url ? Link : "div");
+
+const openProfile = (officer) => {
+    if (!officer.profile_url) return;
+    leaveForProfile();
+    router.visit(officer.profile_url);
 };
 
 // 1-Click Subscribe Popup Modal
@@ -603,15 +607,16 @@ const liveInDept = computed(() =>
                 <!-- Leader spotlight: the highest rank in the department -->
                 <section v-if="leaders.length" aria-label="Pimpinan departemen">
                     <div :class="['grid gap-4', leaders.length > 1 ? 'md:grid-cols-2' : '', leaders.length > 2 ? 'lg:grid-cols-3' : '']">
-                        <button
+                        <component
+                            :is="profileTag(officer)"
                             v-for="officer in leaders"
                             :key="`leader-${officer.id}`"
-                            type="button"
+                            :href="officer.profile_url"
                             :class="[
                                 'group relative flex items-center gap-5 overflow-hidden rounded-xl border border-border bg-linear-to-r to-card p-5 text-left transition-colors hover:border-primary/40 sm:p-6',
                                 deptTint[selectedDept] || 'from-muted',
                             ]"
-                            @click="openDrawer(officer)"
+                            @click="leaveForProfile"
                         >
                             <img
                                 :src="activeDept.logo"
@@ -640,7 +645,7 @@ const liveInDept = computed(() =>
                                     <HiatusBadge v-if="officer.is_hiatus" />
                                 </p>
                             </div>
-                        </button>
+                        </component>
                     </div>
                 </section>
 
@@ -657,7 +662,7 @@ const liveInDept = computed(() =>
                 <Card
                     v-for="officer in group.officers"
                     :key="officer.id"
-                    @click="openDrawer(officer)"
+                    @click="openProfile(officer)"
                     class="hover:border-primary/40 hover:-translate-y-1 hover:shadow-lg p-4 flex flex-col justify-between transition-all duration-300 cursor-pointer group"
                 >
                     <div>
@@ -711,7 +716,9 @@ const liveInDept = computed(() =>
                                     class="text-base font-bold text-foreground truncate group-hover:text-primary transition"
                                     :title="officer.officer_name"
                                 >
-                                    {{ officer.officer_name }}
+                                    <component :is="profileTag(officer)" :href="officer.profile_url" @click.stop="leaveForProfile">
+                                        {{ officer.officer_name }}
+                                    </component>
                                 </h3>
 
                                 <div
@@ -871,12 +878,13 @@ const liveInDept = computed(() =>
 
                     <!-- Other ranks: compact cards -->
                     <div v-else class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6">
-                        <button
+                        <component
+                            :is="profileTag(officer)"
                             v-for="officer in group.officers"
                             :key="officer.id"
-                            type="button"
+                            :href="officer.profile_url"
                             class="group flex flex-col items-center gap-2 rounded-lg border border-border bg-card p-3 text-center transition-colors hover:border-primary/40 hover:bg-accent/40"
-                            @click="openDrawer(officer)"
+                            @click="leaveForProfile"
                         >
                             <OfficerAvatar
                                 :src="officer.avatar_url"
@@ -893,7 +901,7 @@ const liveInDept = computed(() =>
                                 <LiveBadge v-if="officer.is_online" />
                                 <HiatusBadge v-if="officer.is_hiatus" />
                             </div>
-                        </button>
+                        </component>
                     </div>
                 </section>
             </div>
@@ -939,7 +947,7 @@ const liveInDept = computed(() =>
                         <TableRow
                             v-for="officer in filteredOfficers"
                             :key="officer.id"
-                            @click="openDrawer(officer)"
+                            @click="openProfile(officer)"
                             class="cursor-pointer group"
                         >
                             <!-- Officer & Avatar -->
@@ -958,7 +966,9 @@ const liveInDept = computed(() =>
                                         <div
                                             class="font-bold text-foreground group-hover:text-primary transition truncate flex items-center gap-1.5"
                                         >
-                                            <span>{{ officer.officer_name }}</span>
+                                            <component :is="profileTag(officer)" :href="officer.profile_url" @click.stop="leaveForProfile">
+                                                {{ officer.officer_name }}
+                                            </component>
                                             <LiveBadge v-if="officer.is_online" />
                                             <HiatusBadge v-if="officer.is_hiatus" />
                                         </div>
@@ -1253,224 +1263,6 @@ const liveInDept = computed(() =>
                 </form>
             </DialogContent>
         </Dialog>
-
-        <!-- Slide-over Officer Detail Sheet -->
-        <Sheet v-model:open="isDrawerOpen">
-            <SheetContent
-                side="right"
-                class="w-full sm:max-w-md flex flex-col justify-between p-0 overflow-hidden"
-            >
-                <!-- Drawer Header -->
-                <SheetHeader
-                    class="p-5 border-b border-border bg-card shrink-0"
-                >
-                    <SheetTitle
-                        class="text-xs font-mono font-bold uppercase tracking-wider text-primary"
-                    >
-                        PROFIL PERSONIL DISPATCH
-                    </SheetTitle>
-                </SheetHeader>
-
-                <!-- Drawer Content Body -->
-                <div
-                    v-if="activeOfficer"
-                    class="p-6 overflow-y-auto space-y-6 flex-1 text-xs sm:text-sm font-sans"
-                >
-                    <!-- Header Profile Avatar & Basic Info -->
-                    <Card class="flex flex-row items-start gap-4 p-4">
-                        <OfficerAvatar
-                            :src="activeOfficer.avatar_url"
-                            :name="activeOfficer.officer_name"
-                            :callsign="activeOfficer.callsign"
-                            :dept="activeOfficer.department"
-                            :live="activeOfficer.is_online"
-                            size="lg"
-                            :class="['shrink-0', activeOfficer.is_hiatus && 'opacity-60']"
-                        />
-                        <div class="min-w-0 flex-1 space-y-1">
-                            <div class="flex items-center gap-2">
-                                <DeptBadge :dept="activeOfficer.department" />
-                                <span
-                                    class="text-xs font-mono text-muted-foreground font-bold"
-                                    >{{ activeOfficer.badge_number }}</span
-                                >
-                                <HiatusBadge v-if="activeOfficer.is_hiatus" />
-                            </div>
-                            <h2
-                                class="text-lg font-bold text-foreground leading-snug"
-                            >
-                                {{ activeOfficer.officer_name }}
-                            </h2>
-                            <div
-                                class="text-xs font-mono text-primary font-semibold"
-                            >
-                                {{ activeOfficer.callsign }} •
-                                {{ activeOfficer.rank }}
-                            </div>
-                            <div class="flex flex-wrap items-center gap-2 pt-1">
-                                <OfficerSubscribeButton
-                                    :officer-id="activeOfficer.id"
-                                    :officer-name="activeOfficer.officer_name"
-                                    size="sm"
-                                    class="h-8 text-xs font-mono"
-                                />
-                                <Button
-                                    v-if="activeOfficer.bio_slug"
-                                    as-child
-                                    variant="outline"
-                                    size="sm"
-                                    class="h-8 gap-1.5 text-xs font-mono"
-                                >
-                                    <Link :href="`/@${activeOfficer.bio_slug}`">
-                                        <Link2 class="size-3.5 text-primary" />
-                                        <span>/@{{ activeOfficer.bio_slug }}</span>
-                                    </Link>
-                                </Button>
-                            </div>
-                        </div>
-                    </Card>
-
-                    <!-- Status & Patrol Details Grid -->
-                    <div class="grid grid-cols-2 gap-3 font-mono text-xs">
-                        <Card class="p-3 space-y-1">
-                            <span
-                                class="text-xs text-muted-foreground uppercase font-bold"
-                                >Status Siaran</span
-                            >
-                            <div>
-                                <LiveBadge
-                                    v-if="activeOfficer.is_online"
-                                    label="10-8 LIVE ON DUTY"
-                                />
-                                <span
-                                    v-else
-                                    class="text-xs text-muted-foreground"
-                                    >10-7 OFF DUTY</span
-                                >
-                            </div>
-                        </Card>
-
-                        <Card class="p-3 space-y-1">
-                            <span
-                                class="text-xs text-muted-foreground uppercase font-bold"
-                                >Station</span
-                            >
-                            <div class="text-xs text-foreground font-bold">
-                                {{ activeOfficer.station || "Central" }}
-                            </div>
-                        </Card>
-                    </div>
-
-                    <!-- YouTube Streamer Info & Subscriber Stats -->
-                    <Card class="p-4 space-y-3 font-mono">
-                        <div
-                            class="flex items-center justify-between text-xs pb-2"
-                        >
-                            <span class="text-muted-foreground"
-                                >Streamer Name:</span
-                            >
-                            <span class="text-foreground font-bold">{{
-                                activeOfficer.streamer_name || "-"
-                            }}</span>
-                        </div>
-                        <Separator />
-                        <div
-                            class="flex items-center justify-between text-xs pb-2"
-                        >
-                            <span class="text-muted-foreground"
-                                >Handle YouTube:</span
-                            >
-                            <a
-                                v-if="activeChannelUrl && activeOfficer.handle"
-                                :href="activeChannelUrl"
-                                target="_blank"
-                                rel="noopener"
-                                class="inline-flex items-center gap-1 text-primary font-bold hover:underline"
-                            >
-                                {{ activeOfficer.handle }}
-                                <ExternalLink class="size-3" />
-                            </a>
-                            <span v-else class="text-primary font-bold">{{
-                                activeOfficer.handle || "-"
-                            }}</span>
-                        </div>
-                        <Separator />
-                        <div class="flex items-center justify-between text-xs">
-                            <span class="text-muted-foreground"
-                                >Total Subscribers:</span
-                            >
-                            <span class="text-success font-bold">{{
-                                Number(
-                                    activeOfficer.subscriber_count || 0,
-                                ).toLocaleString("id-ID")
-                            }}</span>
-                        </div>
-
-                        <!-- Road to 1K Subs Bar in Drawer -->
-                        <div
-                            v-if="(activeOfficer.subscriber_count || 0) < 1000"
-                            class="pt-2"
-                        >
-                            <div
-                                class="flex items-center justify-between text-xs text-warning mb-1"
-                            >
-                                <span>Target 1,000 Subscribers:</span>
-                                <span class="font-bold"
-                                    >{{
-                                        Number(
-                                            activeOfficer.subscriber_count || 0,
-                                        ).toLocaleString("id-ID")
-                                    }}
-                                    / 1.000</span
-                                >
-                            </div>
-                            <div
-                                class="w-full bg-muted rounded-full h-2 overflow-hidden"
-                            >
-                                <div
-                                    class="h-full bg-warning rounded-full"
-                                    :style="{
-                                        width: `${Math.min(100, Math.round(((activeOfficer.subscriber_count || 0) / 1000) * 100))}%`,
-                                    }"
-                                ></div>
-                            </div>
-                        </div>
-                    </Card>
-                </div>
-
-                <!-- Drawer Action Footer -->
-                <SheetFooter
-                    v-if="activeOfficer"
-                    class="p-4 border-t border-border bg-card flex-row items-center justify-end gap-2 font-mono text-xs shrink-0"
-                >
-                    <Button
-                        v-if="activeChannelUrl"
-                        as-child
-                        size="sm"
-                        variant="outline"
-                        class="font-bold text-xs"
-                    >
-                        <a :href="activeChannelUrl" target="_blank" rel="noopener">
-                            <ExternalLink /> BUKA CHANNEL
-                        </a>
-                    </Button>
-                    <Button
-                        type="button"
-                        size="sm"
-                        @click="
-                            openSubscribePopup(
-                                activeOfficer.channel_id ||
-                                    activeOfficer.handle,
-                                activeOfficer.officer_name,
-                            )
-                        "
-                        class="font-bold text-xs"
-                    >
-                        SUBSCRIBE YOUTUBE
-                    </Button>
-                </SheetFooter>
-            </SheetContent>
-        </Sheet>
 
         <!-- Floating Toast Notification -->
         <div

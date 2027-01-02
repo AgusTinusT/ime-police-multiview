@@ -20,6 +20,7 @@ class PublicPayloadTest extends TestCase
         parent::setUp();
 
         $this->officer = Officer::create([
+            'user_id' => User::factory()->create()->id,
             'channel_id' => 'UC_PAYLOAD_TEST',
             'handle' => '@payloadtest',
             'streamer_name' => 'Payload Streamer',

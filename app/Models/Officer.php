@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Str;
 
 class Officer extends Model
 {
@@ -130,6 +131,16 @@ class Officer extends Model
             return "https://www.youtube.com/channel/{$channel}";
         }
         return null;
+    }
+
+    /**
+     * Path of the public duty profile, e.g. /officers/12-raka-pradipta.
+     */
+    public function getProfilePathAttribute(): string
+    {
+        $slug = Str::slug((string) $this->officer_name);
+
+        return '/officers/' . $this->id . ($slug !== '' ? "-{$slug}" : '');
     }
 
     /**
